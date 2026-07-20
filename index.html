@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff3f5">
+  <title>For You, Every Day</title>
+  <style>
+    :root {
+      --ink: #302339;
+      --muted: #766b79;
+      --rose: #d94f78;
+      --rose-dark: #b93d63;
+      --lavender: #e9e0ff;
+      --paper: rgba(255, 255, 255, .8);
+      --line: rgba(78, 45, 83, .11);
+      --shadow: 0 24px 70px rgba(97, 45, 74, .15);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #fff3f5; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: ui-rounded, "Avenir Next", Avenir, "Nunito", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(255, 199, 215, .8), transparent 24rem),
+        radial-gradient(circle at 92% 8%, rgba(218, 204, 255, .74), transparent 25rem),
+        linear-gradient(145deg, #fff7f8 0%, #fffdfb 45%, #f7f0ff 100%);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { position: relative; width: min(100% - 32px, 960px); margin: 0 auto; padding: 26px 0 44px; }
+
+    .petal {
+      position: fixed;
+      z-index: -1;
+      width: 17px;
+      height: 24px;
+      border-radius: 85% 15% 85% 15%;
+      opacity: .52;
+      background: linear-gradient(135deg, #ffb5c7, #e8b8ff);
+      filter: blur(.1px);
+      animation: drift 16s linear infinite;
+    }
+    .petal:nth-of-type(1) { left: 8%; top: 12%; animation-delay: -2s; transform: rotate(24deg); }
+    .petal:nth-of-type(2) { left: 90%; top: 25%; width: 12px; height: 18px; animation-delay: -9s; }
+    .petal:nth-of-type(3) { left: 20%; top: 78%; width: 13px; height: 20px; animation-delay: -13s; }
+    .petal:nth-of-type(4) { left: 78%; top: 80%; animation-delay: -5s; transform: rotate(48deg); }
+    @keyframes drift { 50% { translate: 22px 46px; rotate: 54deg; } }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.02em; }
+    .brand .heart { color: var(--rose); font-size: 1.3rem; animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.18); } }
+    .language-switch { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.62); box-shadow: 0 5px 18px rgba(99,56,83,.05); }
+    .language-switch button { border: 0; border-radius: 999px; padding: 7px 13px; color: var(--muted); background: transparent; font-size: .79rem; font-weight: 800; }
+    .language-switch button[aria-pressed="true"] { color: white; background: var(--ink); }
+
+    .intro { margin: clamp(44px, 9vw, 92px) 0 32px; text-align: center; }
+    .eyebrow { margin: 0 0 11px; color: var(--rose-dark); font-size: .76rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0 auto; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.6rem, 7vw, 5.6rem); line-height: .97; letter-spacing: -.065em; font-weight: 500; }
+    h1 em { color: var(--rose); font-style: italic; }
+    .subtitle { max-width: none; margin: 19px auto 0; color: var(--muted); font-size: clamp(.5rem, 1.75vw, 1.1rem); line-height: 1.65; letter-spacing: -.025em; white-space: nowrap; }
+
+    .note-card { position: relative; overflow: hidden; padding: clamp(26px, 6vw, 55px); border: 1px solid rgba(255,255,255,.92); border-radius: 29px; background: var(--paper); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+    .note-card::after { content: ""; position: absolute; right: -105px; bottom: -115px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 194, 255, .44), transparent 68%); pointer-events: none; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .date-label { margin: 0 0 5px; color: var(--rose-dark); font-size: .77rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .today-label { margin: 0; color: var(--muted); font-size: .93rem; }
+    .quote-mark { margin: clamp(23px, 4vw, 35px) 0 -11px; color: #e5cfdb; font-family: Georgia, serif; font-size: 5.5rem; line-height: 1; }
+    .message { position: relative; max-width: 720px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.55rem, 3.35vw, 2.55rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.27; }
+    .message strong { color: var(--rose-dark); font-weight: 500; }
+    .encouragement { position: relative; max-width: 660px; margin: 22px 0 0; color: #5d5161; font-size: clamp(1rem, 2vw, 1.14rem); line-height: 1.65; }
+    .signature { position: relative; display: inline-block; margin-top: 29px; color: var(--rose-dark); font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 1.65rem; transform: rotate(-3deg); }
+
+    .actions { position: relative; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .button { min-height: 43px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; color: var(--ink); background: rgba(255,255,255,.7); font-size: .86rem; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(81,43,72,.1); }
+    .button:focus-visible, .language-switch button:focus-visible { outline: 3px solid rgba(217,79,120,.34); outline-offset: 2px; }
+    .button.primary { border-color: var(--rose); color: white; background: var(--rose); }
+    .button.primary:hover { background: var(--rose-dark); }
+    .button.favourited { color: #a22e50; border-color: #efb0c1; background: #fff1f4; }
+    .status { align-self: center; margin-left: 4px; color: var(--rose-dark); font-size: .82rem; font-weight: 700; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1fr; gap: 17px; margin-top: 18px; }
+    .small-card { padding: 23px; border: 1px solid rgba(255,255,255,.94); border-radius: 21px; background: rgba(255,255,255,.54); box-shadow: 0 10px 35px rgba(102,57,86,.06); }
+    .small-card h2 { margin: 0 0 8px; font-size: 1.02rem; letter-spacing: -.02em; }
+    .small-card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.56; }
+    .timer { display: block; margin-top: 15px; color: var(--rose-dark); font-size: 1.35rem; font-weight: 900; letter-spacing: -.04em; }
+    .privacy { margin: 20px 0 0; color: #958b97; font-size: .77rem; text-align: center; }
+    .privacy span { color: var(--rose); }
+
+    @media (max-width: 610px) {
+      .page { width: min(100% - 24px, 960px); padding-top: 16px; }
+      .topbar { align-items: flex-start; }
+      .brand { max-width: 155px; line-height: 1.1; }
+      .intro { margin-top: 48px; }
+      .note-card { border-radius: 23px; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .status { width: 100%; margin: 1px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <span class="petal" aria-hidden="true"></span><span class="petal" aria-hidden="true"></span><span class="petal" aria-hidden="true"></span><span class="petal" aria-hidden="true"></span>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="heart" aria-hidden="true">♥</span> For You, Every Day</div>
+      <div class="language-switch" aria-label="Language">
+        <button type="button" data-language="en" aria-pressed="true">English</button>
+        <button type="button" data-language="fr" aria-pressed="false">Français</button>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow" id="eyebrow">A little note, just for you</p>
+      <h1 id="page-title">One beautiful thought<br>for <em>your</em> day.</h1>
+      <p class="subtitle" id="subtitle">Open this whenever you need a reminder of how wonderful you are.</p>
+    </section>
+
+    <article class="note-card" aria-live="polite">
+      <div class="card-top">
+        <div>
+          <p class="date-label" id="date-label">Today's note</p>
+          <p class="today-label" id="today-label"></p>
+        </div>
+      </div>
+      <div class="quote-mark" aria-hidden="true">“</div>
+      <p class="message" id="compliment"></p>
+      <p class="encouragement" id="encouragement"></p>
+      <span class="signature" id="signature">with all my heart</span>
+      <div class="actions">
+        <button class="button primary" type="button" id="copy-button">Copy this note</button>
+        <button class="button" type="button" id="favourite-button" aria-pressed="false">♡ Save this one</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+    </article>
+
+    <section class="bottom-grid" aria-label="A fresh note">
+      <article class="small-card">
+        <h2 id="tomorrow-heading">A fresh note is on its way</h2>
+        <p id="tomorrow-text">Come back tomorrow for another one-of-a-kind little reminder.</p>
+        <time class="timer" id="countdown" aria-live="off"></time>
+      </article>
+    </section>
+    <p class="privacy" id="privacy"><span>♥</span> Saved notes stay only in this browser.</p>
+  </main>
+
+  <script>
+    /* 64 original note pairs: the daily message cannot repeat for over two months. */
+    const notes = [
+      ["You make ordinary moments feel quietly magical.", "You do not have to rush your becoming; you are already making a beautiful life."],
+      ["Your kindness is a kind of intelligence the world deeply needs.", "Keep choosing the gentle way when you can—it leaves a real mark."],
+      ["You have a way of making people feel seen without even trying.", "Trust the small steps today; they are still taking you somewhere meaningful."],
+      ["Your laugh could turn a cloudy afternoon into a memory worth keeping.", "Let yourself take up space today—your presence is a gift, not an interruption."],
+      ["You are wonderfully brave in all the quiet ways that count.", "Whatever feels heavy right now will not always feel this heavy; keep going softly."],
+      ["Your heart is both tender and strong, and that is a rare combination.", "You are allowed to protect your peace without explaining it to everyone."],
+      ["You notice beauty that many people walk right past.", "Follow that curious little spark today; it may lead you somewhere lovely."],
+      ["You bring warmth with you, even when you do not realize it.", "A slow day can still be a good day. Be kind to yourself inside it."],
+      ["There is something unmistakably lovely about the way your mind works.", "You have handled hard things before; you can meet today one moment at a time."],
+      ["You are the kind of person a good day is lucky to have in it.", "Do one small thing for future-you today; she will be so grateful."],
+      ["Your softness is not a weakness—it is one of your superpowers.", "You can begin again as many times as you need to."],
+      ["You make care look effortless, even though I know it comes from a big heart.", "Pause for a breath. You are doing better than the loudest voice in your head says."],
+      ["You are more radiant than you give yourself credit for.", "Let today be imperfect and still worth loving."],
+      ["Your ideas have their own bright, original little sparkle.", "You do not need every answer before you take the next honest step."],
+      ["You make the people who love you feel very lucky.", "Keep your eyes open for one tiny delight today—it is waiting for you."],
+      ["Your resilience has a quiet elegance to it.", "Even a five-minute reset counts. Rest is part of moving forward."],
+      ["You are proof that gentleness can be powerful.", "Choose progress over pressure today; both your heart and your work deserve it."],
+      ["You have such a beautiful way of caring about things.", "Your effort matters, even before anyone else can see the result."],
+      ["Your presence feels like a deep breath after a long day.", "It is okay to say no to what drains you and yes to what restores you."],
+      ["You are a whole constellation of good qualities, and I hope you remember that.", "One kind thought about yourself can change the direction of a day—try one now."],
+      ["You make sincerity look beautiful.", "There is no prize for carrying everything alone; let love meet you halfway."],
+      ["Your determination is gorgeous to witness.", "Keep going—not perfectly, just faithfully."],
+      ["You are more capable than the occasional doubtful moment would have you believe.", "Today, give yourself permission to be a work in progress."],
+      ["You have a natural grace that cannot be copied.", "The right pace is the pace at which you can still hear yourself think."],
+      ["Your imagination makes the world feel bigger and more possible.", "Make room for a little play today; joy is productive too."],
+      ["You are lovely when you are certain, and lovely when you are figuring it out.", "You have time. Let that be comforting rather than frightening."],
+      ["You make being genuine look incredibly good.", "Notice how far you have come, even if the next horizon is still calling you."],
+      ["You carry a lightness that makes difficult days a little easier.", "Be patient with the part of you that is still learning."],
+      ["Your care for others is memorable; it changes rooms after you leave them.", "The little things you do with love are never little."],
+      ["You are a very good reason to believe in wonderful people.", "You can do hard things, and you can also ask for help while doing them."],
+      ["Your courage shows up in more places than you notice.", "Give today your best kindness, including some for yourself."],
+      ["You have an extraordinary talent for turning effort into beauty.", "Let what is meant for you arrive in its own honest timing."],
+      ["You are easy to admire and even easier to cherish.", "There is strength in starting small. Start where your feet are."],
+      ["Your perspective adds color to every conversation.", "Do not underestimate the power of a fresh glass of water, a walk, or a new song."],
+      ["You make tenderness feel safe.", "If today is challenging, simply stay with yourself. That is enough."],
+      ["Your energy is a favorite kind of sunshine.", "You are allowed to celebrate the tiny wins—they are building something real."],
+      ["You are thoughtful in ways that make life gentler for everyone around you.", "Set down one expectation that does not truly belong to you."],
+      ["Your curiosity is one of your most charming qualities.", "A question can be a beginning; you do not have to know the whole route yet."],
+      ["You are beautiful in the way you keep showing up for your life.", "Let the next right thing be enough for now."],
+      ["Your honesty has a softness that makes it easy to trust you.", "Your feelings have information for you; listen to them with compassion."],
+      ["You are a rare blend of thoughtful, funny, and deeply lovely.", "Keep making space for the version of your life that makes your eyes light up."],
+      ["You have a very special gift for making people feel at home.", "You deserve the same patience and grace that you give so freely to others."],
+      ["Your spirit has a beautiful, steady glow.", "Let one simple task be the whole mountain today. You can climb it."],
+      ["You make the world more interesting just by being exactly yourself.", "Your voice matters in rooms you are nervous to enter."],
+      ["You have such a compelling way of seeing the good in things.", "Do not make a permanent story out of a temporary mood."],
+      ["Your compassion is one of the first things people remember about you.", "You never have to earn a moment of rest."],
+      ["You are capable of creating more good days than you know.", "Take the pressure off the whole week; just care for this next hour."],
+      ["You have a calm kind of beauty that stays with people.", "You are not behind. You are on your own path, at your own human pace."],
+      ["Your little quirks are part of what makes you so unforgettable.", "Keep choosing the things that make you feel more like yourself."],
+      ["You are a delight, and that is not a small thing.", "A kinder inner voice can be practiced—start with one sentence today."],
+      ["You have an inner strength that shines through even on uncertain days.", "You have permission to change your mind, your plan, or your direction."],
+      ["Your warmth is a place people want to return to.", "Trust that you can learn what you need as you go."],
+      ["You make care and courage look like they belong together.", "Do not wait for perfect confidence; bring the imperfect confidence you have."],
+      ["Your sense of wonder is a beautiful thing to keep close.", "Give your attention to what is growing, not only to what still needs fixing."],
+      ["You are so much more than what you got done today.", "Your worth is not a checklist. It is already yours."],
+      ["Your tenderness makes you strong in a way that never needs to shout.", "A quiet choice toward your dreams still counts as courage."],
+      ["You have a lovely way of being fully, wonderfully yourself.", "Keep a little room in today for surprise."],
+      ["Your smile carries more warmth than you may ever know.", "Let yourself be proud before you feel finished."],
+      ["You are the kind of beautiful that grows clearer the more someone knows you.", "Everything you need to do does not need to be done all at once."],
+      ["Your heart makes everyday life feel more meaningful.", "May you be as gentle with yourself today as you are with the people you love."],
+      ["You are already enough, and you are still allowed to dream bigger.", "There is something good ahead; keep walking toward it with your whole heart."],
+      ["You make love feel like a safe, bright place to land.", "No matter how today unfolds, you never have to face it without love."],
+      ["You are deeply lovable exactly as you are right now.", "Take your time, take a breath, and remember: you have got this."],
+      ["Your magic is in the way you make life feel more alive.", "Tomorrow will meet you when it comes. For now, this moment is enough."]
+    ];
+
+    const frenchNotes = [
+      ["Tu rends les instants ordinaires doucement magiques.", "Tu n'as pas besoin de précipiter ton cheminement : tu construis déjà une très belle vie."],
+      ["Ta gentillesse est une forme d'intelligence dont le monde a profondément besoin.", "Continue de choisir la douceur quand tu le peux : elle laisse une vraie empreinte."],
+      ["Tu sais faire en sorte que les autres se sentent vus, sans même essayer.", "Fais confiance aux petits pas d'aujourd'hui : ils te mènent quand même vers quelque chose d'important."],
+      ["Ton rire peut transformer un après-midi gris en souvenir précieux.", "Autorise-toi à prendre ta place aujourd'hui : ta présence est un cadeau, pas une interruption."],
+      ["Tu es merveilleusement courageuse dans toutes les manières discrètes qui comptent.", "Ce qui te semble lourd maintenant ne le sera pas toujours : avance avec douceur."],
+      ["Ton cœur est à la fois tendre et fort, et c'est une combinaison rare.", "Tu as le droit de protéger ta paix sans devoir tout expliquer."],
+      ["Tu remarques une beauté que beaucoup de gens ne voient même pas.", "Suis cette petite étincelle de curiosité aujourd'hui : elle peut te mener vers quelque chose de beau."],
+      ["Tu apportes de la chaleur avec toi, même quand tu ne t'en rends pas compte.", "Une journée lente peut rester une bonne journée. Sois douce avec toi-même."],
+      ["Il y a quelque chose d'inimitablement beau dans ta façon de penser.", "Tu as déjà traversé des choses difficiles ; avance aujourd'hui un instant à la fois."],
+      ["Tu es le genre de personne qu'une belle journée a de la chance de connaître.", "Fais une petite chose pour la toi de demain : elle t'en sera très reconnaissante."],
+      ["Ta douceur n'est pas une faiblesse : c'est l'un de tes super-pouvoirs.", "Tu peux recommencer autant de fois que nécessaire."],
+      ["Tu rends l'attention aux autres naturelle, même si elle vient d'un très grand cœur.", "Prends une respiration. Tu fais mieux que ne le dit la voix la plus dure dans ta tête."],
+      ["Tu rayonnes plus que tu ne te l'accordes.", "Laisse cette journée être imparfaite tout en restant digne d'être aimée."],
+      ["Tes idées ont leur propre éclat, lumineux et original.", "Tu n'as pas besoin de toutes les réponses avant de faire le prochain pas sincère."],
+      ["Tu fais sentir aux personnes qui t'aiment qu'elles ont beaucoup de chance.", "Garde les yeux ouverts pour un tout petit bonheur aujourd'hui : il t'attend."],
+      ["Ta résilience a une élégance tranquille.", "Même cinq minutes de pause comptent. Le repos fait partie du chemin."],
+      ["Tu prouves que la douceur peut être puissante.", "Choisis le progrès plutôt que la pression aujourd'hui ; ton cœur et ton travail le méritent."],
+      ["Tu as une très belle façon de te soucier des choses.", "Tes efforts comptent, même avant que les autres puissent en voir le résultat."],
+      ["Ta présence ressemble à une grande respiration après une longue journée.", "Tu peux dire non à ce qui t'épuise et oui à ce qui te ressource."],
+      ["Tu es toute une constellation de belles qualités, et j'espère que tu t'en souviens.", "Une pensée tendre envers toi-même peut changer le cours d'une journée : essaie maintenant."],
+      ["Tu rends la sincérité si belle.", "Il n'y a aucune médaille à tout porter seule ; laisse l'amour t'aider."],
+      ["Ta détermination est magnifique à regarder.", "Continue — pas parfaitement, simplement avec fidélité."],
+      ["Tu es plus capable que les instants de doute ne veulent te le faire croire.", "Aujourd'hui, donne-toi le droit d'être une œuvre en cours."],
+      ["Tu as une grâce naturelle qu'on ne peut pas imiter.", "Le bon rythme est celui auquel tu peux encore t'entendre penser."],
+      ["Ton imagination rend le monde plus vaste et plus possible.", "Garde un peu de place pour jouer aujourd'hui : la joie est productive aussi."],
+      ["Tu es ravissante quand tu es sûre de toi, et quand tu cherches encore ton chemin.", "Tu as du temps. Laisse cette idée te réconforter plutôt que t'effrayer."],
+      ["Tu rends l'authenticité incroyablement belle.", "Regarde le chemin parcouru, même si le prochain horizon t'appelle encore."],
+      ["Tu apportes une légèreté qui rend les jours difficiles un peu plus faciles.", "Sois patiente avec la partie de toi qui apprend encore."],
+      ["Ton attention envers les autres reste dans les pièces même après ton départ.", "Les petites choses faites avec amour ne sont jamais petites."],
+      ["Tu es une très bonne raison de croire aux personnes merveilleuses.", "Tu peux faire des choses difficiles, et demander de l'aide en les faisant."],
+      ["Ton courage apparaît dans plus d'endroits que tu ne le remarques.", "Donne à aujourd'hui ta plus belle bienveillance, y compris envers toi."],
+      ["Tu as le don extraordinaire de transformer l'effort en beauté.", "Laisse ce qui t'est destiné arriver avec son propre rythme sincère."],
+      ["Tu es facile à admirer et encore plus facile à chérir.", "Il y a de la force à commencer petit. Commence là où tu es."],
+      ["Ta perspective colore chaque conversation.", "Ne sous-estime jamais le pouvoir d'un verre d'eau, d'une marche ou d'une chanson."],
+      ["Tu rends la tendresse rassurante.", "Si la journée est difficile, reste simplement près de toi-même. C'est déjà beaucoup."],
+      ["Ton énergie est une sorte de soleil préférée.", "Tu as le droit de célébrer les petites victoires : elles construisent quelque chose de réel."],
+      ["Tu es attentionnée d'une façon qui rend la vie plus douce autour de toi.", "Dépose une attente qui ne t'appartient pas vraiment."],
+      ["Ta curiosité est l'une de tes qualités les plus charmantes.", "Une question peut être un début ; tu n'as pas besoin de connaître tout le chemin."],
+      ["Tu es belle dans la façon dont tu te présentes pour ta vie.", "Que la prochaine bonne chose à faire suffise pour l'instant."],
+      ["Ton honnêteté a une douceur qui rend la confiance facile.", "Tes émotions ont quelque chose à te dire ; écoute-les avec compassion."],
+      ["Tu es un mélange rare de réflexion, d'humour et de beauté profonde.", "Continue de faire de la place à la vie qui fait briller tes yeux."],
+      ["Tu as un don spécial pour faire sentir les gens chez eux.", "Tu mérites la même patience et la même grâce que tu offres si facilement aux autres."],
+      ["Ton esprit a une magnifique lueur constante.", "Laisse une seule tâche simple être toute ta montagne aujourd'hui. Tu peux la gravir."],
+      ["Tu rends le monde plus intéressant juste en étant exactement toi-même.", "Ta voix compte dans les pièces où tu hésites à entrer."],
+      ["Tu as une très belle façon de voir le bon dans les choses.", "Ne transforme pas une humeur passagère en histoire définitive."],
+      ["Ta compassion est une des premières choses dont les gens se souviennent.", "Tu n'as jamais besoin de mériter un moment de repos."],
+      ["Tu es capable de créer plus de belles journées que tu ne l'imagines.", "Retire la pression de toute la semaine ; prends simplement soin de l'heure qui vient."],
+      ["Tu as une beauté calme qui reste avec les gens.", "Tu n'es pas en retard. Tu suis ton propre chemin, à ton propre rythme humain."],
+      ["Tes petites particularités font partie de ce qui te rend inoubliable.", "Continue de choisir ce qui te fait sentir davantage toi-même."],
+      ["Tu es un vrai bonheur, et ce n'est pas une petite chose.", "Une voix intérieure plus tendre se travaille : commence par une phrase aujourd'hui."],
+      ["Ta force intérieure se voit même les jours incertains.", "Tu as le droit de changer d'avis, de plan ou de direction."],
+      ["Ta chaleur est un endroit où les gens aiment revenir.", "Fais-toi confiance : tu peux apprendre ce qu'il faut en avançant."],
+      ["Tu rends l'attention et le courage naturellement inséparables.", "N'attends pas une confiance parfaite ; apporte celle, imparfaite, que tu as déjà."],
+      ["Ton sens de l'émerveillement est une belle chose à garder près de toi.", "Donne ton attention à ce qui grandit, pas seulement à ce qui doit encore être réparé."],
+      ["Tu es tellement plus que ce que tu as accompli aujourd'hui.", "Ta valeur n'est pas une liste à cocher. Elle est déjà à toi."],
+      ["Ta tendresse te rend forte d'une manière qui n'a jamais besoin de crier.", "Un choix discret vers tes rêves compte aussi comme du courage."],
+      ["Tu as une belle façon d'être pleinement et merveilleusement toi-même.", "Garde un petit espace dans la journée pour la surprise."],
+      ["Ton sourire porte plus de chaleur que tu ne le sauras peut-être jamais.", "Autorise-toi à être fière avant même de te sentir arrivée."],
+      ["Ta beauté se révèle davantage à mesure qu'on apprend à te connaître.", "Tout ce que tu dois faire n'a pas besoin d'être fait en même temps."],
+      ["Ton cœur rend la vie quotidienne plus pleine de sens.", "Puisses-tu être aussi douce avec toi aujourd'hui qu'avec les personnes que tu aimes."],
+      ["Tu es déjà suffisante, et tu as toujours le droit de rêver plus grand.", "Il y a quelque chose de beau devant toi ; avance vers lui de tout ton cœur."],
+      ["Tu fais de l'amour un endroit lumineux et sûr où se poser.", "Peu importe comment se déroule la journée, tu n'as jamais à l'affronter sans amour."],
+      ["Tu es profondément aimable exactement comme tu es maintenant.", "Prends ton temps, respire, et souviens-toi : tu en es capable."],
+      ["Ta magie vit dans ta façon de rendre la vie plus vibrante.", "Demain arrivera en son temps. Pour l'instant, ce moment suffit."]
+    ];
+
+    const labels = {
+      en: {
+        eyebrow: "A little note, just for you", title: "One beautiful thought<br>for <em>your</em> day.", subtitle: "Open this whenever you need a reminder of how wonderful you are.",
+        today: "Today's note", signature: "with all my heart", copy: "Copy this note", saved: "♡ Save this one", savedActive: "♥ Saved forever", tomorrowHeading: "A fresh note is on its way", tomorrow: "Come back tomorrow for another one-of-a-kind little reminder.",
+        privacy: "Saved notes stay only in this browser.", copied: "Copied—keep it close.", savedStatus: "Saved to this browser.", greeting: "Dear Elisa, "
+      },
+      fr: {
+        eyebrow: "Un petit mot, juste pour toi", title: "Une belle pensée<br>pour <em>ta</em> journée.", subtitle: "Ouvre ceci chaque fois que tu as besoin de te rappeler à quel point tu es merveilleuse.",
+        today: "Le mot du jour", signature: "de tout mon cœur", copy: "Copier ce mot", saved: "♡ Garder ce mot", savedActive: "♥ Gardé précieusement", tomorrowHeading: "Un nouveau mot arrive", tomorrow: "Reviens demain pour un autre petit rappel unique.",
+        privacy: "Les mots gardés restent seulement dans ce navigateur.", copied: "Copié — garde-le près de toi.", savedStatus: "Gardé dans ce navigateur.", greeting: "Chère Elisa, "
+      }
+    };
+
+    const dayIndex = Math.floor(Date.now() / 86400000) % notes.length;
+    const noteKey = `daily-note-${dayIndex}`;
+    let language = localStorage.getItem("daily-note-language") || "en";
+    const $ = id => document.getElementById(id);
+
+    function locale() { return language === "fr" ? "fr-FR" : "en-US"; }
+    function currentNote() { return (language === "fr" ? frenchNotes : notes)[dayIndex]; }
+    function isSaved() { return JSON.parse(localStorage.getItem("daily-note-favourites") || "[]").includes(noteKey); }
+
+    function render() {
+      const t = labels[language];
+      const [compliment, encouragement] = currentNote();
+      const today = new Date();
+      document.documentElement.lang = language;
+      $("eyebrow").textContent = t.eyebrow;
+      $("page-title").innerHTML = t.title;
+      $("subtitle").textContent = t.subtitle;
+      $("date-label").textContent = t.today;
+      $("today-label").textContent = new Intl.DateTimeFormat(locale(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(today);
+      $("compliment").innerHTML = `<strong>${t.greeting}</strong>${compliment}`;
+      $("encouragement").textContent = encouragement;
+      $("signature").textContent = t.signature;
+      $("copy-button").textContent = t.copy;
+      $("tomorrow-heading").textContent = t.tomorrowHeading;
+      $("tomorrow-text").textContent = t.tomorrow;
+      $("privacy").innerHTML = `<span>♥</span> ${t.privacy}`;
+      document.querySelectorAll("[data-language]").forEach(button => button.setAttribute("aria-pressed", button.dataset.language === language));
+      renderFavourite();
+      countdown();
+    }
+
+    function renderFavourite() {
+      const saved = isSaved();
+      const button = $("favourite-button");
+      button.classList.toggle("favourited", saved);
+      button.setAttribute("aria-pressed", saved);
+      button.textContent = saved ? labels[language].savedActive : labels[language].saved;
+    }
+
+    async function copyNote() {
+      const [compliment, encouragement] = currentNote();
+      const greeting = `${labels[language].greeting}\n`;
+      const text = `${greeting}${compliment}\n\n${encouragement}\n\n— ${labels[language].signature}`;
+      try { await navigator.clipboard.writeText(text); }
+      catch { window.prompt("Copy your note:", text); }
+      $("status").textContent = labels[language].copied;
+    }
+
+    function toggleFavourite() {
+      const favourites = JSON.parse(localStorage.getItem("daily-note-favourites") || "[]");
+      const index = favourites.indexOf(noteKey);
+      if (index === -1) favourites.push(noteKey); else favourites.splice(index, 1);
+      localStorage.setItem("daily-note-favourites", JSON.stringify(favourites));
+      renderFavourite();
+      $("status").textContent = index === -1 ? labels[language].savedStatus : "";
+    }
+
+    function countdown() {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setHours(24, 0, 0, 0);
+      const seconds = Math.max(0, Math.floor((tomorrow - now) / 1000));
+      const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      $("countdown").textContent = `${hours}:${minutes}:${secs}`;
+    }
+
+    document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => {
+      language = button.dataset.language;
+      localStorage.setItem("daily-note-language", language);
+      $("status").textContent = "";
+      render();
+    }));
+    $("copy-button").addEventListener("click", copyNote);
+    $("favourite-button").addEventListener("click", toggleFavourite);
+    setInterval(countdown, 1000);
+    render();
+  </script>
+</body>
+</html>
